@@ -16,8 +16,8 @@ Set up Jenkins server on a Docker container and store Jenkins Home on Docker Vol
 1. Create the Jenkins container by executing the following command:
 
 ```bash
-docker run --name myjenkins1 -dit -p 8080:8080 -p 50000:50000 -v
-jenkins_data:/var/jenkins_home jenkins/jenkins:2.60.3-alpine
+docker run --name myjenkins1 -dit -p 8080:8080 -p 50000:50000 \
+  -v jenkins_data:/var/jenkins_home jenkins/jenkins:lts-alpine
 ```
 
 1. List the container running the following command:
@@ -49,7 +49,7 @@ choice. However, to keep it simple, we will choose “none” in this lab and mo
 
 ![Initial Jenkins Setup](step3.png)
 
-!![Initial Jenkins Setup](step4.png)
+![Initial Jenkins Setup](step4.png)
 
 1. Admin user can be created during this step. We will skip the step and select “Continue as
 admin” and proceed to the next step.
@@ -112,7 +112,6 @@ container, by executing the following commands.
 ```bash
 docker container stop myjenkins1
 docker container rm myjenkins1
-docker container rm `docker container ls -a -q` -f
-docker image rm `docker image ls -q` -f
-docker volume prune -f
+docker volume rm jenkins_data
+docker image rm jenkins/jenkins:lts-alpine
 ```
