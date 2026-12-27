@@ -46,7 +46,7 @@ questions:
         text: "To increase vendor lock-in"
   - id: "q4"
     text: "Which of the following commands can be used in the OpenTofu workflow? (Choose all that apply)"
-    type: "multiple-answer"
+    type: "multiple-answers"
     marks: 3
     options:
       - id: "a"
@@ -65,7 +65,7 @@ questions:
         text: "tofu pack"
   - id: "q5"
     text: "Select all advantages of OpenTofu as described in the module."
-    type: "multiple-answer"
+    type: "multiple-answers"
     marks: 3
     options:
       - id: "a"
