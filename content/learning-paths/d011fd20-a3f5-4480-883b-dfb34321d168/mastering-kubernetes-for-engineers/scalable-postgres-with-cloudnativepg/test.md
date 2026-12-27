@@ -67,7 +67,7 @@ questions:
         text: "Deploy a connection-pooling application."
   - id: "q5"
     text: "Which of the following are features or benefits provided by the CloudNativePG operator?"
-    type: "multiple-answer"
+    type: "multiple-answers"
     instructions: "Select all that apply"
     marks: 2
     options:

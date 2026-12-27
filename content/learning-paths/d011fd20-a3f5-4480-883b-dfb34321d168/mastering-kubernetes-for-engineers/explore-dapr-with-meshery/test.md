@@ -40,7 +40,7 @@ questions:
     correctAnswer: "Kubernetes" 
   - id: "q4"
     text: "Which of the following are deployed as part of the Dapr control plane in this course?"
-    type: "multiple-answer"
+    type: "multiple-answers"
     marks: 3
     options:
       - id: "a"
