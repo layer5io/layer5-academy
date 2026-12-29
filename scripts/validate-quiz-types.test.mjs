@@ -99,7 +99,7 @@ questions:
     const result = validateContentDirectory(dir, dir);
     assert.equal(result.checkedFiles, 1);
     assert.equal(result.errors.length, 1);
-    assert.match(result.errors[0], /course\/quiz\.md/);
+    assert.match(result.errors[0], /course[/\\]quiz\.md/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -109,4 +109,79 @@ test("all quiz and test files in content/ pass validation", () => {
   const result = validateContentDirectory(join(repoRoot, "content"), repoRoot);
   assert.ok(result.checkedFiles > 0);
   assert.deepEqual(result.errors, []);
+});
+
+test("rejects quoted trailing whitespace and decodes YAML escapes", () => {
+  const trailingSpaceMd = `---
+type: "test"
+questions:
+  - id: "q1"
+    type: "short-answer "
+---
+`;
+  const trailingRes = validateQuizContent(trailingSpaceMd, "quiz.md");
+  assert.equal(trailingRes.errors.length, 1);
+  assert.match(trailingRes.errors[0], /unsupported type 'short-answer '/);
+
+  const unicodeEscapeMd = `---
+type: "test"
+questions:
+  - id: "q1"
+    type: "short\\u002danswer"
+---
+`;
+  const unicodeRes = validateQuizContent(unicodeEscapeMd, "quiz.md");
+  assert.deepEqual(unicodeRes.errors, []);
+});
+
+test("supports YAML flow sequences on questions", () => {
+  const validFlowMd = `---
+type: "test"
+questions: [{id: q1, text: "Example?", type: short-answer}]
+---
+`;
+  const validRes = validateQuizContent(validFlowMd, "quiz.md");
+  assert.equal(validRes.checked, true);
+  assert.equal(validRes.questionCount, 1);
+  assert.deepEqual(validRes.errors, []);
+
+  const invalidFlowMd = `---
+type: "test"
+questions:
+  [
+    {id: "q1", type: "true-false"},
+  ]
+---
+`;
+  const invalidRes = validateQuizContent(invalidFlowMd, "quiz.md");
+  assert.equal(invalidRes.errors.length, 1);
+  assert.match(invalidRes.errors[0], /unsupported type 'true-false'/);
+});
+
+test("ignores block scalar bodies when parsing question fields", () => {
+  const blockBeforeTypeMd = `---
+type: "test"
+questions:
+  - id: "q1"
+    text: |
+      Some explanation mentioning
+      type: "single-answer"
+    type: "short-answer"
+---
+`;
+  assert.deepEqual(validateQuizContent(blockBeforeTypeMd, "quiz.md").errors, []);
+
+  const blockFirstWithoutTypeMd = `---
+type: "test"
+questions:
+  - text: |
+      id: "fake"
+      type: "single-answer"
+    id: "q1"
+    marks: 1
+---
+`;
+  const missingRes = validateQuizContent(blockFirstWithoutTypeMd, "quiz.md");
+  assert.equal(missingRes.errors.length, 1);
+  assert.match(missingRes.errors[0], /missing a question type/);
 });

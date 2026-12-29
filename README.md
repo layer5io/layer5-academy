@@ -138,7 +138,7 @@ numberOfQuestions: 1
 questions:
   - id: "q1"
     text: "Layer5 Academy assessment files are authored in Markdown."
-    type: "true-false"
+    type: "single-answer"
     marks: 1
     options:
       - id: "true"
