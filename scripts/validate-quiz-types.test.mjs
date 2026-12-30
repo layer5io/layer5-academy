@@ -185,3 +185,75 @@ questions:
   assert.equal(missingRes.errors.length, 1);
   assert.match(missingRes.errors[0], /missing a question type/);
 });
+
+test("validates quizzes with quoted top-level keys", () => {
+  const quotedMistypedMd = `---
+"type": test
+"questions":
+  - "id": "q1"
+    "type": short_answer
+---
+`;
+  const mistypedRes = validateQuizContent(quotedMistypedMd, "quoted/quiz.md");
+  assert.equal(mistypedRes.checked, true);
+  assert.equal(mistypedRes.errors.length, 1);
+  assert.match(mistypedRes.errors[0], /unsupported type 'short_answer'/);
+
+  const quotedValidMd = `---
+'type': 'test'
+'questions':
+  - 'id': 'q1'
+    'type': 'short-answer'
+---
+`;
+  const validRes = validateQuizContent(quotedValidMd, "quoted/valid.md");
+  assert.equal(validRes.checked, true);
+  assert.equal(validRes.questionCount, 1);
+  assert.deepEqual(validRes.errors, []);
+});
+
+test("supports block sequences containing flow mappings", () => {
+  const validBlockFlowMd = `---
+type: test
+questions:
+  - {id: q1, type: short-answer}
+  - {id: q2, type: single-answer}
+---
+`;
+  const validRes = validateQuizContent(validBlockFlowMd, "flow/quiz.md");
+  assert.equal(validRes.checked, true);
+  assert.equal(validRes.questionCount, 2);
+  assert.deepEqual(validRes.errors, []);
+
+  const invalidBlockFlowMd = `---
+type: test
+questions:
+  - {id: q1, type: short_answer}
+  - {id: q2, text: "No type"}
+---
+`;
+  const invalidRes = validateQuizContent(invalidBlockFlowMd, "flow/bad.md");
+  assert.equal(invalidRes.checked, true);
+  assert.equal(invalidRes.errors.length, 2);
+  assert.match(
+    invalidRes.errors[0],
+    /question 1 \(id: q1\) has unsupported type 'short_answer'/,
+  );
+  assert.match(
+    invalidRes.errors[1],
+    /question 2 \(id: q2\) is missing a question type/,
+  );
+});
+
+test("reports malformed YAML frontmatter", () => {
+  const brokenYamlMd = `---
+type: test
+questions:
+  - id: [unterminated
+---
+`;
+  const res = validateQuizContent(brokenYamlMd, "broken/yaml.md");
+  assert.equal(res.checked, true);
+  assert.equal(res.errors.length, 1);
+  assert.match(res.errors[0], /invalid YAML frontmatter/);
+});

@@ -46,6 +46,7 @@
     "hugo-extended": "0.158.0",
     "markdownlint-cli2": "^0.18.1",
     "postcss": "^8.5.26",
-    "postcss-cli": "^11.0.1"
+    "postcss-cli": "^11.0.1",
+    "yaml": "^2.8.0"
   }
 }
