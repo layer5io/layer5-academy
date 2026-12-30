@@ -10,17 +10,36 @@ export const SUPPORTED_QUESTION_TYPES = new Set([
 ]);
 
 function extractFrontMatter(markdown) {
-  const normalized = markdown.replace(/\r\n/g, "\n");
-  if (!normalized.startsWith("---\n")) {
+  let normalized = markdown.replace(/\r\n/g, "\n");
+  if (normalized.startsWith("\uFEFF")) {
+    normalized = normalized.slice(1);
+  }
+  const lines = normalized.split("\n");
+  let openIdx = 0;
+  while (openIdx < lines.length && lines[openIdx].trim() === "") {
+    openIdx++;
+  }
+  if (openIdx >= lines.length || !/^---[ \t]*$/.test(lines[openIdx])) {
     return null;
   }
-  const endIdx = normalized.indexOf("\n---\n", 4);
-  const eofEndIdx = normalized.endsWith("\n---") ? normalized.length - 4 : -1;
-  const closeIdx = endIdx !== -1 ? endIdx : eofEndIdx;
-  if (closeIdx === -1) {
-    return null;
+  for (let i = openIdx + 1; i < lines.length; i++) {
+    if (/^---[ \t]*$/.test(lines[i])) {
+      return lines.slice(openIdx + 1, i).join("\n");
+    }
   }
-  return normalized.slice(4, closeIdx);
+  return null;
+}
+
+function getFrontMatterEntry(data, lowerKey) {
+  let matched = false;
+  let value;
+  for (const [k, v] of Object.entries(data)) {
+    if (k.toLowerCase() === lowerKey) {
+      matched = true;
+      value = v;
+    }
+  }
+  return { found: matched, value };
 }
 
 /**
@@ -35,7 +54,7 @@ export function validateQuizContent(markdown, filePath = "<unknown>") {
 
   let data;
   try {
-    data = parseYaml(frontMatter);
+    data = parseYaml(frontMatter, { merge: true });
   } catch (err) {
     return {
       checked: true,
@@ -47,8 +66,10 @@ export function validateQuizContent(markdown, filePath = "<unknown>") {
     return { checked: false, errors: [] };
   }
 
-  const isTestType = data.type === "test";
-  const hasQuestionsKey = Object.hasOwn(data, "questions");
+  const typeEntry = getFrontMatterEntry(data, "type");
+  const questionsEntry = getFrontMatterEntry(data, "questions");
+  const isTestType = typeEntry.found && typeEntry.value === "test";
+  const hasQuestionsKey = questionsEntry.found;
 
   if (!isTestType && !hasQuestionsKey) {
     return { checked: false, errors: [] };
@@ -60,7 +81,7 @@ export function validateQuizContent(markdown, filePath = "<unknown>") {
     return { checked: true, errors };
   }
 
-  const rawQuestions = data.questions;
+  const rawQuestions = questionsEntry.value;
   if (!Array.isArray(rawQuestions) || rawQuestions.length === 0) {
     errors.push(`${filePath}: quiz/test must define at least one question`);
     return { checked: true, errors };

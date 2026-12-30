@@ -257,3 +257,48 @@ questions:
   assert.equal(res.errors.length, 1);
   assert.match(res.errors[0], /invalid YAML frontmatter/);
 });
+
+test("matches Hugo frontmatter boundaries with BOM, leading blanks, and delimiter whitespace", () => {
+  const cases = [
+    "\uFEFF---\ntype: test\nquestions:\n  - id: q1\n    type: short_answer\n---\n",
+    "\n\n---\ntype: test\nquestions:\n  - id: q1\n    type: short_answer\n---\n",
+    "---   \ntype: test\nquestions:\n  - id: q1\n    type: short_answer\n---\n",
+    "---\ntype: test\nquestions:\n  - id: q1\n    type: short_answer\n---\t \n",
+  ];
+  for (const md of cases) {
+    const res = validateQuizContent(md, "boundary/quiz.md");
+    assert.equal(res.checked, true);
+    assert.equal(res.errors.length, 1);
+    assert.match(res.errors[0], /unsupported type 'short_answer'/);
+  }
+});
+
+test("resolves YAML merge keys and case-insensitive top-level keys like Hugo", () => {
+  const mergeKeyValidMd = `---
+type: test
+defaults: &defaults
+  type: short-answer
+questions:
+  - <<: *defaults
+    id: q1
+---
+`;
+  const mergeRes = validateQuizContent(mergeKeyValidMd, "merge/quiz.md");
+  assert.equal(mergeRes.checked, true);
+  assert.equal(mergeRes.questionCount, 1);
+  assert.deepEqual(mergeRes.errors, []);
+
+  const casedTopLevelMd = `---
+Type: test
+Questions:
+  - id: q1
+    type: short-answer
+  - id: q2
+    type: short_answer
+---
+`;
+  const casedRes = validateQuizContent(casedTopLevelMd, "cased/quiz.md");
+  assert.equal(casedRes.checked, true);
+  assert.equal(casedRes.errors.length, 1);
+  assert.match(casedRes.errors[0], /unsupported type 'short_answer'/);
+});
