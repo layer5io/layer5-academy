@@ -161,7 +161,7 @@ curl https://raw.githubusercontent.com/istio/istio/master/samples/bookinfo/platf
 
 Observing the new yaml file reveals that additional container Istio Proxy has been added to the Pods with necessary configurations:
 
-```
+```yaml
         image: docker.io/istio/proxyv2:1.3.0
         imagePullPolicy: IfNotPresent
         name: istio-proxy

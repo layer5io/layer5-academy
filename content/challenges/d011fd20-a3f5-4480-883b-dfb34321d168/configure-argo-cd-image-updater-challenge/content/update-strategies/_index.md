@@ -19,9 +19,9 @@ The currently supported update strategies are:
 
 - name: Sorts tags alphabetically and updates to the highest version.
 
-In the examples below we show how to annotate our **argocd** applications to enable Argo CD Image Updater, setting up all update strategies. We are using an umbrella Helm chart to deploy our sample application. For Helm applications with multiple images in the manifest or when parameters other than **image.name** and **image.tag** are used to define images, you need to configure an **<image_alias>** in the image specification. This alias helps identify the image and enables the Ago CD Image Updater:
+In the examples below we show how to annotate our **argocd** applications to enable Argo CD Image Updater, setting up all update strategies. We are using an umbrella Helm chart to deploy our sample application. For Helm applications with multiple images in the manifest or when parameters other than **image.name** and **image.tag** are used to define images, you need to configure an **`<image_alias>`** in the image specification. This alias helps identify the image and enables the Ago CD Image Updater:
 
-```
+```yaml
 argocd-image-updater.argoproj.io/image-list: "<image_alias>=<some/image>"
 ```
 

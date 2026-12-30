@@ -55,17 +55,17 @@ tofu is the official command-line interface (CLI) tool designed to interact with
 
 | Command                            | Description                                                        |
 |------------------------------------|--------------------------------------------------------------------|
-| tofu init                          | Initialize the working directory with configuration files          |
-| tofu plan                          | Generate and display an execution plan for changes                 |
-| tofu apply                         | Apply the changes required to reach the desired state              |
-| tofu destroy                       | Destroy all resources managed by the configuration                 |
-| tofu fmt                           | Format configuration files for consistency                         |
-| tofu validate                      | Validate the syntax and integrity of configuration files           |
-| tofu state list                    | List all resources in the current state                            |
-| tofu state show <resources>        | Show detailed information about a specific resource                |
-| tofu workspace new <name>          | Create a new workspace for managing separate environments          |
-| tofu workspace select <name>       | Switch to a different workspace                                    |
-| tofu import <resource> <id>       | Import an existing resource into Tofu's state management           |
+| `tofu init`                        | Initialize the working directory with configuration files          |
+| `tofu plan`                        | Generate and display an execution plan for changes                 |
+| `tofu apply`                       | Apply the changes required to reach the desired state              |
+| `tofu destroy`                     | Destroy all resources managed by the configuration                 |
+| `tofu fmt`                         | Format configuration files for consistency                         |
+| `tofu validate`                    | Validate the syntax and integrity of configuration files           |
+| `tofu state list`                  | List all resources in the current state                            |
+| `tofu state show <resources>`      | Show detailed information about a specific resource                |
+| `tofu workspace new <name>`        | Create a new workspace for managing separate environments          |
+| `tofu workspace select <name>`     | Switch to a different workspace                                    |
+| `tofu import <resource> <id>`     | Import an existing resource into Tofu's state management           |
 
 #### The OpenTofu Language
 
