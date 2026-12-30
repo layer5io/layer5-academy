@@ -35,7 +35,7 @@ questions:
         isCorrect: true
   - id: "q3"
     text: "What storage type should be avoided in production environments?"
-    type: "short_answer" 
+    type: "short-answer" 
     marks: 2
     correctAnswer: "hostPath" 
 ---
