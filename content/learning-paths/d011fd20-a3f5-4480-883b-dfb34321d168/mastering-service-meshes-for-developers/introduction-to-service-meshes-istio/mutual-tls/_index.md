@@ -30,7 +30,7 @@ kubectl get deploy -l istio=citadel -n istio-system
 
 Output will be similar to:
 
-```
+```text
 NAME            READY   UP-TO-DATE   AVAILABLE   AGE
 istio-citadel   1/1     1            1           3m23s
 ```
